@@ -1,10 +1,11 @@
 #include "player.h"
 #include <cmath>
-Player::Player(const Texture &texture)
+#include "TextureHolder.h"
+Player::Player(std::string filename)
     : m_Speed(START_SPEED),
       m_Health(START_HEALTH),
       m_MaxHealth(START_HEALTH),
-      m_Sprite(texture)
+      m_Sprite(TextureHolder::GetTexture(filename))
 {
     m_Sprite.setOrigin({25.f, 25.f});
 }
@@ -68,6 +69,11 @@ float Player::getRotation()
 Sprite Player::getSprite()
 {
     return m_Sprite;
+}
+
+int Player::getHealth()
+{
+    return m_Health;
 }
 
 void Player::moveLeft()
@@ -144,21 +150,33 @@ void Player::update(float elapsedTime, Vector2f mousePosition)
         m_Position.y = m_Arena.position.y + m_TileSize;
     }
 
-    float angle = (atan2(mousePosition.y - m_Resolution.y / 2,
-    mousePosition.x - m_Resolution.x / 2) * 180) / 3.14159f;
-
+    // float angle = (atan2(mousePosition.y - m_Resolution.y / 2,
+    // mousePosition.x - m_Resolution.x / 2) * 180) / 3.14159f;
+    float angle = (atan2(mousePosition.y - m_Position.y,
+                         mousePosition.x - m_Position.x) *
+                   180.0f) /
+                  3.14159265f;
     m_Sprite.setRotation(degrees(angle));
-
 }
 
 void Player::upgradeSpeed()
 {
-// 20% speed upgrade
-m_Speed += (START_SPEED * .2);
+    // 20% speed upgrade
+    m_Speed += (START_SPEED * .2);
 }
 
 void Player::upgradeHealth()
 {
-// 20% max health upgrade
-m_MaxHealth += (START_HEALTH * .2);
+    // 20% max health upgrade
+    m_MaxHealth += (START_HEALTH * .2);
+}
+
+void Player::increaseHealthLevel(int amount)
+{
+    m_Health += amount;
+    // But not beyond the maximum
+    if (m_Health > m_MaxHealth)
+    {
+        m_Health = m_MaxHealth;
+    }
 }

@@ -49,7 +49,7 @@ int createBackground(VertexArray &rVA, IntRect arena)
             }
             else
             {
-                srand((int)time(0) + h * w - h);
+                
                 int tileType = rand() % TILE_TYPES;
                 textureOffset = tileType * TILE_SIZE;
             }
